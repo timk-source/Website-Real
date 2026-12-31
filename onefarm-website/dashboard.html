@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Account — OneFarm</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="OneFarm Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22V12" />
+            <path d="M12 12C12 7 7 4 3 5c0 5 3 8 9 7Z" />
+            <path d="M12 12c0-5 5-8 9-7 0 5-3 8-9 7Z" />
+          </svg>
+        </span>
+        OneFarm
+      </a>
+
+      <div class="nav-actions" style="display:flex;">
+        <a href="index.html" class="btn btn-outline btn-sm">Home</a>
+        <button id="logout-btn" type="button" class="btn btn-primary btn-sm">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container">
+      <div id="demo-notice" class="alert alert-info" style="display:none;">
+        <strong>Preview Mode:</strong> You are viewing a simulated session. Connect your app backend in <code>js/auth-config.js</code> to load live farm records.
+      </div>
+
+      <div class="dash-header">
+        <div>
+          <span class="section-label">Account Portal</span>
+          <h1 style="margin:0 0 6px; color:var(--green-900); font-size:2rem;" id="welcome-heading">Welcome back</h1>
+          <p style="margin:0; color:var(--ink-500);" id="account-meta"></p>
+        </div>
+        <div class="hero-actions">
+          <a href="forgot-password.html" class="btn btn-outline btn-sm">Reset Password</a>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:32px;">
+        <div class="feature-card">
+          <h3>Equipment</h3>
+          <p>View and update tractors, combines, service hours, and maintenance logs.</p>
+          <p style="margin-top:14px;"><span class="record-tag">Ready for API</span></p>
+        </div>
+        <div class="feature-card">
+          <h3>Fields</h3>
+          <p>Manage field boundaries, planting history, inputs, and harvest yields.</p>
+          <p style="margin-top:14px;"><span class="record-tag">Ready for API</span></p>
+        </div>
+        <div class="feature-card">
+          <h3>Livestock</h3>
+          <p>Track herd records, pasture rotations, treatments, and feed logs.</p>
+          <p style="margin-top:14px;"><span class="record-tag">Ready for API</span></p>
+        </div>
+        <div class="feature-card">
+          <h3>Notes &amp; Crew</h3>
+          <p>Review digitized farm notes, uploaded photos, and employee permissions.</p>
+          <p style="margin-top:14px;"><span class="record-tag gold">Owner / Crew</span></p>
+        </div>
+      </div>
+
+      <div class="feature-card" style="max-width:680px;">
+        <h3>Using OneFarm on Mobile</h3>
+        <p style="margin-bottom:14px;">
+          Your login here is the same account you use in the OneFarm mobile app. Any password change you make on
+          <code>one-farm.net</code> applies to your mobile app right away.
+        </p>
+        <a href="index.html" class="btn btn-outline btn-sm">Back to OneFarm Home</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>&copy; <span id="year"></span> OneFarm</div>
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/auth-config.js"></script>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    const session = window.OneFarmAuth.getSession();
+    if (!session) {
+      window.location.href = "login.html";
+    } else {
+      if (session.isDemo) {
+        document.getElementById("demo-notice").style.display = "block";
+      }
+      const user = session.user || {};
+      const displayName = user.name ? user.name.replace(/\b\w/g, (c) => c.toUpperCase()) : "Farmer";
+      document.getElementById("welcome-heading").textContent = `Welcome, ${displayName}`;
+      document.getElementById("account-meta").textContent = [
+        user.email,
+        user.farmName ? `Farm: ${user.farmName}` : null,
+        user.role ? `Role: ${user.role}` : null,
+      ]
+        .filter(Boolean)
+        .join(" • ");
+    }
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await window.OneFarmAuth.logout();
+      window.location.href = "login.html";
+    });
+  </script>
+</body>
+</html>
